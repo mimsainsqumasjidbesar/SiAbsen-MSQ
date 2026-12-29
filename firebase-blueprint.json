@@ -1,0 +1,361 @@
+{
+  "entities": {
+    "AdminMarker": {
+      "title": "Admin Marker",
+      "description": "Marker document granting admin RBAC privileges.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "SchoolProfile": {
+      "title": "School Profile",
+      "description": "Madrasah identity, letterhead settings, and attendance thresholds.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 150 },
+        "nsm": { "type": "string", "maxLength": 40 },
+        "npsn": { "type": "string", "maxLength": 40 },
+        "address": { "type": "string", "maxLength": 300 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 120 },
+        "academicYear": { "type": "string", "maxLength": 30 },
+        "semester": { "type": "string", "enum": ["Ganjil", "Genap"] },
+        "principalName": { "type": "string", "maxLength": 120 },
+        "principalNip": { "type": "string", "maxLength": 60 },
+        "logoUrl": { "type": "string", "maxLength": 250000 },
+        "lateCutoffTime": { "type": "string", "maxLength": 10 },
+        "earlyWarningAlphaThreshold": { "type": "number" },
+        "earlyWarningLateThreshold": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "academicYear", "principalName", "lateCutoffTime", "earlyWarningAlphaThreshold", "earlyWarningLateThreshold", "updatedAt"]
+    },
+    "UserAccount": {
+      "title": "User Account",
+      "description": "Application user profile mapped to RBAC role.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin", "teacher", "parent"] },
+        "assignedClassId": { "type": "string", "maxLength": 40 },
+        "linkedStudentIds": { "type": "array" },
+        "phone": { "type": "string", "maxLength": 30 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "active", "createdAt", "updatedAt"]
+    },
+    "AccountInvite": {
+      "title": "Account Invite",
+      "description": "Pre-authorized Google email role mapping claimed automatically into users/{uid} on first login.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["teacher", "parent"] },
+        "assignedClassId": { "type": "string", "maxLength": 40 },
+        "linkedStudentIds": { "type": "array" },
+        "phone": { "type": "string", "maxLength": 30 },
+        "active": { "type": "boolean" },
+        "claimedUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "claimedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "email", "displayName", "role", "active", "createdAt", "updatedAt"]
+    },
+    "RegistrationRequest": {
+      "title": "Registration Request",
+      "description": "Self-registration request from teachers or parents awaiting Admin approval.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "requestedRole": { "type": "string", "enum": ["teacher", "parent"] },
+        "phone": { "type": "string", "maxLength": 30 },
+        "requestedClassId": { "type": "string", "maxLength": 40 },
+        "teacherNote": { "type": "string", "maxLength": 240 },
+        "studentName": { "type": "string", "maxLength": 140 },
+        "studentNis": { "type": "string", "maxLength": 40 },
+        "studentNisn": { "type": "string", "maxLength": 40 },
+        "studentBirthDate": { "type": "string", "maxLength": 12 },
+        "matchedStudentId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "reviewerName": { "type": "string", "maxLength": 120 },
+        "reviewNote": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "requestedRole", "phone", "status", "createdAt", "updatedAt"]
+    },
+    "StudentParentKey": {
+      "title": "Student Parent Key",
+      "description": "SHA-256 exact-hash lookup doc for verifying student identity without exposing student lists.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "studentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "classId": { "type": "string", "maxLength": 40 },
+        "studentName": { "type": "string", "maxLength": 140 },
+        "parentName": { "type": "string", "maxLength": 120 },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentId", "classId", "studentName", "parentName", "active", "updatedAt"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Student master data (without profile photo for speed and quota efficiency).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nis": { "type": "string", "maxLength": 40 },
+        "nisn": { "type": "string", "maxLength": 40 },
+        "fullName": { "type": "string", "maxLength": 140 },
+        "birthDate": { "type": "string", "maxLength": 12 },
+        "gender": { "type": "string", "enum": ["L", "P"] },
+        "classId": { "type": "string", "maxLength": 40 },
+        "parentName": { "type": "string", "maxLength": 120 },
+        "parentPhone": { "type": "string", "maxLength": 30 },
+        "qrToken": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["aktif", "lulus", "pindah"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "nis", "fullName", "gender", "classId", "parentName", "parentPhone", "qrToken", "status", "updatedAt"]
+    },
+    "Teacher": {
+      "title": "Teacher",
+      "description": "Teacher and homeroom teacher master data.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nip": { "type": "string", "maxLength": 50 },
+        "fullName": { "type": "string", "maxLength": 140 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "position": { "type": "string", "maxLength": 80 },
+        "assignedClassId": { "type": "string", "maxLength": 40 },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "fullName", "phone", "position", "active", "updatedAt"]
+    },
+    "AcademicCalendarEvent": {
+      "title": "Academic Calendar Event",
+      "description": "Holidays, collective leaves, madrasah holidays, or exam days.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 12, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "title": { "type": "string", "maxLength": 140 },
+        "type": { "type": "string", "enum": ["libur_nasional", "cuti_bersama", "libur_madrasah", "ujian_efektif"] },
+        "countsAsHoliday": { "type": "boolean" },
+        "description": { "type": "string", "maxLength": 240 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "date", "title", "type", "countsAsHoliday", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "Attendance Record",
+      "description": "Daily student attendance entry keyed by date_studentId.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 12, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "monthKey": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}$" },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "classId": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["H", "T", "S", "I", "A"] },
+        "checkInTime": { "type": "string", "maxLength": 12 },
+        "note": { "type": "string", "maxLength": 300 },
+        "source": { "type": "string", "enum": ["manual", "qr", "leave_approved"] },
+        "recordedBy": { "type": "string", "maxLength": 128 },
+        "recordedByName": { "type": "string", "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "date", "monthKey", "studentId", "classId", "status", "source", "recordedBy", "updatedAt"]
+    },
+    "LeaveRequest": {
+      "title": "Leave Request",
+      "description": "Parent-submitted sick/permission leave request with compressed proof image or link.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 140 },
+        "classId": { "type": "string", "maxLength": 40 },
+        "parentUid": { "type": "string", "maxLength": 128 },
+        "parentName": { "type": "string", "maxLength": 120 },
+        "type": { "type": "string", "enum": ["S", "I"] },
+        "startDate": { "type": "string", "maxLength": 12, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "endDate": { "type": "string", "maxLength": 12, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "reason": { "type": "string", "maxLength": 500 },
+        "evidenceDataUrl": { "type": "string", "maxLength": 350000 },
+        "evidenceUrl": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "reviewerName": { "type": "string", "maxLength": 120 },
+        "reviewNote": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentId", "classId", "parentUid", "type", "startDate", "endDate", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "BehaviorNote": {
+      "title": "Behavior Note",
+      "description": "Concise teacher notes on adab, discipline, or Quran memorization.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "classId": { "type": "string", "maxLength": 40 },
+        "date": { "type": "string", "maxLength": 12, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "category": { "type": "string", "enum": ["adab", "hafalan", "kedisiplinan", "apresiasi"] },
+        "content": { "type": "string", "maxLength": 500 },
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentId", "classId", "date", "category", "content", "authorUid", "authorName", "createdAt"]
+    },
+    "EarlyWarningLog": {
+      "title": "Early Warning Log",
+      "description": "Escalation tracking for students exceeding absence or tardiness thresholds.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "monthKey": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}$" },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "classId": { "type": "string", "maxLength": 40 },
+        "status": {
+          "type": "string",
+          "enum": ["Belum Ditindaklanjuti", "Sudah Dihubungi", "Dijadwalkan Home Visit", "Selesai"]
+        },
+        "note": { "type": "string", "maxLength": 500 },
+        "officerName": { "type": "string", "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "monthKey", "studentId", "classId", "status", "officerName", "updatedAt"]
+    },
+    "MonthLock": {
+      "title": "Month Lock",
+      "description": "Monthly attendance lock status controlled by admin.",
+      "type": "object",
+      "properties": {
+        "monthKey": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}$" },
+        "locked": { "type": "boolean" },
+        "lockedByName": { "type": "string", "maxLength": 120 },
+        "lockedAt": { "type": "string", "format": "date-time" },
+        "reason": { "type": "string", "maxLength": 300 }
+      },
+      "required": ["monthKey", "locked", "lockedByName", "lockedAt"]
+    },
+    "TeacherGasConfig": {
+      "title": "Teacher Spreadsheet Config",
+      "description": "Per-teacher Google Apps Script / Spreadsheet sync configuration owned by that teacher or managed by admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "classId": { "type": "string", "maxLength": 40 },
+        "webAppUrl": { "type": "string", "maxLength": 500 },
+        "sharedToken": { "type": "string", "maxLength": 200 },
+        "autoSendWa": { "type": "boolean" },
+        "autoSendStatuses": { "type": "array" },
+        "autoSyncClass": { "type": "boolean" },
+        "lastSyncAt": { "type": "string", "maxLength": 64 },
+        "lastSyncStatus": { "type": "string", "maxLength": 240 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "webAppUrl", "sharedToken", "updatedAt"]
+    },
+    "SchoolGasConfig": {
+      "title": "School Spreadsheet Config",
+      "description": "Shared madrasah-wide Google Apps Script / Spreadsheet configuration saved by Admin and used by all teacher accounts.",
+      "type": "object",
+      "properties": {
+        "webAppUrl": { "type": "string", "maxLength": 500 },
+        "sharedToken": { "type": "string", "maxLength": 200 },
+        "autoSendWa": { "type": "boolean" },
+        "autoSendStatuses": { "type": "array" },
+        "autoSyncClass": { "type": "boolean" },
+        "lastSyncAt": { "type": "string", "maxLength": 64 },
+        "lastSyncStatus": { "type": "string", "maxLength": 240 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["webAppUrl", "sharedToken", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Admin role marker documents."
+    },
+    "/schoolProfile/{docId}": {
+      "schema": { "$ref": "#/entities/SchoolProfile" },
+      "description": "School profile and settings document (typically docId='main')."
+    },
+    "/accountInvites/{inviteId}": {
+      "schema": { "$ref": "#/entities/AccountInvite" },
+      "description": "Pre-registered email-to-role mappings created by Admins for Google Sign-In auto-provisioning."
+    },
+    "/registrationRequests/{uid}": {
+      "schema": { "$ref": "#/entities/RegistrationRequest" },
+      "description": "Self-registration requests submitted by teachers and parents awaiting Admin approval."
+    },
+    "/studentParentKeys/{keyId}": {
+      "schema": { "$ref": "#/entities/StudentParentKey" },
+      "description": "SHA-256 exact-hash lookup references for verifying parent identity via Nama + NIS + NISN + Tanggal Lahir."
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "RBAC user profiles mapped from Firebase Auth UIDs."
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Master data for all students."
+    },
+    "/teachers/{teacherId}": {
+      "schema": { "$ref": "#/entities/Teacher" },
+      "description": "Master data for all teachers and homeroom teachers."
+    },
+    "/academicCalendar/{eventId}": {
+      "schema": { "$ref": "#/entities/AcademicCalendarEvent" },
+      "description": "Academic calendar holidays and exam days."
+    },
+    "/attendanceRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Daily attendance records keyed as YYYY-MM-DD_studentId."
+    },
+    "/leaveRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/LeaveRequest" },
+      "description": "Parent leave requests pending teacher/admin approval."
+    },
+    "/behaviorNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/BehaviorNote" },
+      "description": "Teacher notes on student adab, discipline, and hafalan."
+    },
+    "/earlyWarningLogs/{logId}": {
+      "schema": { "$ref": "#/entities/EarlyWarningLog" },
+      "description": "Escalation logs for early warning follow-up keyed as YYYY-MM_studentId."
+    },
+    "/monthLocks/{monthKey}": {
+      "schema": { "$ref": "#/entities/MonthLock" },
+      "description": "Monthly recap lock state managed by admins."
+    },
+    "/teacherGasConfigs/{teacherUid}": {
+      "schema": { "$ref": "#/entities/TeacherGasConfig" },
+      "description": "Private per-teacher Google Spreadsheet / Apps Script sync configuration."
+    },
+    "/schoolGasConfig/{docId}": {
+      "schema": { "$ref": "#/entities/SchoolGasConfig" },
+      "description": "Single shared madrasah Google Spreadsheet configuration readable by admins and teachers."
+    }
+  }
+}

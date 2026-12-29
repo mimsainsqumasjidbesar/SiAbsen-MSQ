@@ -1,0 +1,6 @@
+{
+  "name": "SiAbsen MSQ",
+  "description": "Aplikasi Absensi Siswa MI Muhammadiyah Sains Qur'an berbasis Firebase Cloud Firestore, QR Code, Rekap Excel, dan Integrasi Google Apps Script.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
